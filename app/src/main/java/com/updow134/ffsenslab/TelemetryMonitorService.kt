@@ -17,6 +17,13 @@ class TelemetryMonitorService : Service() {
         const val CHANNEL_ID = "ff_sens_lab_telemetry"
         const val NOTIFICATION_ID = 1001
         const val TARGET_PACKAGE = "com.dts.freefireth"
+        @Volatile
+        var latestState: HudCycleState? = null
+            private set
+
+        @Volatile
+        var latestTelemetry: TelemetryData? = null
+            private set
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -27,10 +34,12 @@ class TelemetryMonitorService : Service() {
         override fun run() {
             if (!runningLoop) return
             val snap = NativeBridge.readTelemetry(TARGET_PACKAGE)
+            latestTelemetry = snap
             if (snap.isRunning) {
                 overlay?.show()
             } else {
                 NativeBridge.resetCycle()
+                latestState = null
             }
             handler.postDelayed(this, 1000L)
         }
@@ -39,10 +48,10 @@ class TelemetryMonitorService : Service() {
     override fun onCreate() {
         super.onCreate()
         createChannel()
-        startForeground(NOTIFICATION_ID, buildNotification("Monitorando telemetria passiva..."))
+        startForeground(NOTIFICATION_ID, buildNotification("Monitorando $TARGET_PACKAGE..."))
 
-        overlay = HudOverlayController(this) { _ ->
-            // Ponto de extensão para conectar telemetria/HUD aos controles do app
+        overlay = HudOverlayController(this) { state ->
+            latestState = state
         }
         runningLoop = true
         handler.post(pollRunnable)
@@ -57,6 +66,7 @@ class TelemetryMonitorService : Service() {
         handler.removeCallbacks(pollRunnable)
         overlay?.hide()
         NativeBridge.resetCycle()
+        latestState = null
         super.onDestroy()
     }
 

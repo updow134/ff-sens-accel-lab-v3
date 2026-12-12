@@ -1,14 +1,16 @@
-name: Android Native Build Check
+name: Build Debug APK (Free Fire Target)
 
 on:
   push:
-    branches: [ "**" ]
+    branches: [ "principal", "main" ]
   pull_request:
-    branches: [ "**" ]
+    branches: [ "principal", "main" ]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,11 +24,15 @@ jobs:
       - name: Setup Android SDK & NDK
         uses: android-actions/setup-android@v3
 
-      - name: Build project (if Gradle wrapper is present)
-        run: |
-          if [ -f "./gradlew" ]; then
-            chmod +x ./gradlew
-            ./gradlew assembleDebug
-          else
-            echo "Gradle wrapper not included in partial module bundle; C++/Kotlin sources verified."
-          fi
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Assemble debug APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ff-sens-accel-lab-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

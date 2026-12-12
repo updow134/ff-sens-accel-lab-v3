@@ -28,6 +28,12 @@ class HudOverlayController(
     private var lastY = 0f
     private var normalizedHudPos = 0.25f
 
+    private var criticalThreshold = 0.78f
+    private var sustainHold = 0.88f
+    private var decayPerStep = 0.045f
+    private var reversalDamping = 0.55f
+    private var microWaveAmp = 0.0025f
+
     private val gestureDetector = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
         override fun onDoubleTap(e: MotionEvent): Boolean {
             pendingElimination = true
@@ -35,6 +41,25 @@ class HudOverlayController(
             return true
         }
     })
+
+    fun configureCycle(
+        criticalThreshold: Float = this.criticalThreshold,
+        sustainHold: Float = this.sustainHold,
+        decayPerStep: Float = this.decayPerStep,
+        reversalDamping: Float = this.reversalDamping,
+        microWaveAmp: Float = this.microWaveAmp
+    ) {
+        this.criticalThreshold = criticalThreshold.coerceIn(0.1f, 0.99f)
+        this.sustainHold = sustainHold.coerceIn(0.0f, 0.98f)
+        this.decayPerStep = decayPerStep.coerceIn(0.002f, 0.25f)
+        this.reversalDamping = reversalDamping.coerceIn(0.0f, 0.95f)
+        this.microWaveAmp = microWaveAmp.coerceIn(0.0f, 0.02f)
+    }
+
+    fun triggerEliminationGesture() {
+        pendingElimination = true
+        pushCycleStep(normalizedHudPos)
+    }
 
     @SuppressLint("ClickableViewAccessibility")
     fun show() {
@@ -54,7 +79,7 @@ class HudOverlayController(
         val tv = TextView(context).apply {
             setTextColor(Color.WHITE)
             textSize = 12f
-            text = "HUD: 0.25 | TRACKING"
+            text = "FF | HUD 0.25 | TRACKING"
         }
         container.addView(tv)
         statusText = tv
@@ -91,7 +116,6 @@ class HudOverlayController(
                     params.y = (params.y + dy.toInt()).coerceAtLeast(0)
                     windowManager.updateViewLayout(container, params)
 
-                    // Subir no eixo Y aumenta o valor normalizado de 0.0f a 1.0f
                     normalizedHudPos = (1.0f - (params.y / 1400f)).coerceIn(0.0f, 1.0f)
                     pushCycleStep(normalizedHudPos)
                     true
@@ -115,7 +139,12 @@ class HudOverlayController(
 
         val state = NativeBridge.stepHudCycle(
             currentHudValue = normalizedHudPos,
-            eliminatedEvent = consumeElim
+            eliminatedEvent = consumeElim,
+            criticalThreshold = criticalThreshold,
+            sustainHold = sustainHold,
+            decayPerStep = decayPerStep,
+            reversalDamping = reversalDamping,
+            microWaveAmp = microWaveAmp
         )
 
         val borderColor = when {
@@ -125,7 +154,7 @@ class HudOverlayController(
         }
 
         (hudView?.background as? GradientDrawable)?.setStroke(3, borderColor)
-        statusText?.text = "HUD ${"%.2f".format(state.outputValue)} | ${state.modeName}"
+        statusText?.text = "FF | HUD ${"%.2f".format(state.outputValue)} | ${state.modeName}"
         onStateUpdated(state)
     }
 
