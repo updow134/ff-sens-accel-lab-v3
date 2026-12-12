@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FF Sens &amp; Accel Lab v4</string>
+    <string name="app_name">FF Sens &amp; Accel Lab</string>
+    <string name="accessibility_desc">Monitoramento auxiliar de gestos de puxada para calibracao de sensibilidade</string>
 </resources>

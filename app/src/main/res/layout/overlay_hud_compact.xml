@@ -5,8 +5,8 @@
     android:background="@drawable/bg_hud_pill"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="10dp"
-    android:paddingVertical="6dp">
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="7dp">
 
     <ImageButton
         android:id="@+id/btn_cycle_mode"
@@ -19,8 +19,8 @@
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="6dp"
-        android:layout_marginEnd="8dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="10dp"
         android:orientation="vertical">
 
         <TextView
@@ -46,9 +46,9 @@
         android:id="@+id/tv_hud_brake_badge"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@color/bg_surface"
-        android:paddingHorizontal="6dp"
-        android:paddingVertical="2dp"
+        android:background="@drawable/bg_metric_tile"
+        android:paddingHorizontal="7dp"
+        android:paddingVertical="3dp"
         android:text="LIVRE"
         android:textColor="@color/accent_emerald"
         android:textSize="9sp"

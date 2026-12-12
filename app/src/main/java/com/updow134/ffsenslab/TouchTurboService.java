@@ -99,13 +99,14 @@ public class TouchTurboService extends Service {
                 PixelFormat.TRANSLUCENT
         );
         params.gravity = Gravity.TOP | Gravity.START;
-        params.x = 42;
-        params.y = 190;
+        params.x = 40;
+        params.y = 180;
 
         final int[] initialXY = new int[2];
         final float[] initialTouchXY = new float[2];
 
         view.setOnTouchListener((v, event) -> {
+            long now = SystemClock.elapsedRealtimeNanos();
             switch (event.getAction()) {
                 case MotionEvent.ACTION_DOWN:
                     initialXY[0] = params.x;
@@ -113,7 +114,7 @@ public class TouchTurboService extends Service {
                     initialTouchXY[0] = event.getRawX();
                     initialTouchXY[1] = event.getRawY();
                     if (shizukuService != null) {
-                        shizukuService.gestureEngine.onTouchDown(event.getRawY(), SystemClock.elapsedRealtimeNanos());
+                        shizukuService.onExternalTouchPulse(event.getRawY(), 0, now);
                     }
                     return true;
                 case MotionEvent.ACTION_MOVE:
@@ -123,12 +124,12 @@ public class TouchTurboService extends Service {
                         windowManager.updateViewLayout(view, params);
                     }
                     if (shizukuService != null) {
-                        shizukuService.gestureEngine.onTouchMove(event.getRawY(), SystemClock.elapsedRealtimeNanos());
+                        shizukuService.onExternalTouchPulse(event.getRawY(), 2, now);
                     }
                     return true;
                 case MotionEvent.ACTION_UP:
                     if (shizukuService != null) {
-                        shizukuService.gestureEngine.onTouchUp(event.getRawY(), SystemClock.elapsedRealtimeNanos());
+                        shizukuService.onExternalTouchPulse(event.getRawY(), 1, now);
                     }
                     return true;
                 default:

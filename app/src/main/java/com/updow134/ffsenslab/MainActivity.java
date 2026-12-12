@@ -28,6 +28,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean hudEnabled = true;
 
     private TextView tvShizukuBadge;
+    private TextView tvCaptureSource;
     private TextView tvBrakeState;
     private TextView tvLearnedThreshold;
     private TextView tvGesturesCount;
@@ -57,7 +58,7 @@ public class MainActivity extends AppCompatActivity {
                 isBound = true;
                 scopeView.attachEngine(shizukuService.gestureEngine, (t, label) -> renderTelemetry(t, label));
                 shizukuService.telemetryListener = (telemetry, status) -> renderTelemetry(telemetry, status);
-                renderTelemetry(shizukuService.gestureEngine.snapshot(false), "Motor C++ conectado");
+                renderTelemetry(shizukuService.gestureEngine.snapshot(false), "Motor C++17 JNI pronto");
             }
         }
 
@@ -87,12 +88,13 @@ public class MainActivity extends AppCompatActivity {
 
         renderTelemetry(
                 new GestureBrakeEngine.GestureTelemetry(false, false, 0f, 0f, 1f, 165f, 0.78f, 0),
-                "Pronto para testar no osciloscópio"
+                "Arraste no osciloscópio ou ative o Shizuku"
         );
     }
 
     private void bindViews() {
         tvShizukuBadge = findViewById(R.id.tv_shizuku_badge);
+        tvCaptureSource = findViewById(R.id.tv_capture_source);
         tvBrakeState = findViewById(R.id.tv_brake_state);
         tvLearnedThreshold = findViewById(R.id.tv_learned_threshold);
         tvGesturesCount = findViewById(R.id.tv_gestures_count);
@@ -129,7 +131,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 syncSliderLabels();
-                pushParamsToEngine("Ajuste fino");
+                pushParamsToEngine("Curva recalibrada");
             }
 
             @Override
@@ -155,19 +157,20 @@ public class MainActivity extends AppCompatActivity {
         Button btnReset = findViewById(R.id.btn_reset);
         Button btnOverlayPerm = findViewById(R.id.btn_overlay_perm);
         Button btnShizukuPerm = findViewById(R.id.btn_shizuku_perm);
+        Button btnAccessPerm = findViewById(R.id.btn_access_perm);
 
         btnStart.setOnClickListener(v -> {
             if (shizukuService != null) {
                 shizukuService.startGestureMonitoring();
             }
-            tvTelemetryLine.setText("Monitoramento getevent ativo via Shizuku...");
+            tvTelemetryLine.setText("Iniciando captura Shizuku.newProcess + filtro lado direito...");
         });
 
         btnStop.setOnClickListener(v -> {
             if (shizukuService != null) {
                 shizukuService.stopGestureMonitoring();
             }
-            tvTelemetryLine.setText("Monitoramento parado e pointer_speed restaurado.");
+            tvTelemetryLine.setText("Monitoramento pausado e pointer_speed restaurado.");
         });
 
         btnReset.setOnClickListener(v -> {
@@ -179,7 +182,7 @@ public class MainActivity extends AppCompatActivity {
             if (shizukuService != null) {
                 shizukuService.resetAll(true);
             }
-            tvTelemetryLine.setText("Calibração e histórico resetados.");
+            tvTelemetryLine.setText("Memória e curva resetadas.");
         });
 
         btnHudToggle.setOnClickListener(v -> {
@@ -203,6 +206,13 @@ public class MainActivity extends AppCompatActivity {
                 if (Shizuku.pingBinder() && Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
                     Shizuku.requestPermission(1001);
                 }
+            } catch (Throwable ignored) {
+            }
+        });
+
+        btnAccessPerm.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
             } catch (Throwable ignored) {
             }
         });
@@ -244,9 +254,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void highlightPreset(Button activeBtn) {
-        btnPresetBalanced.setBackgroundResource(activeBtn == btnPresetBalanced ? R.drawable.bg_chip_active : R.drawable.bg_chip);
-        btnPresetFine.setBackgroundResource(activeBtn == btnPresetFine ? R.drawable.bg_chip_active : R.drawable.bg_chip);
-        btnPresetFast.setBackgroundResource(activeBtn == btnPresetFast ? R.drawable.bg_chip_active : R.drawable.bg_chip);
+        btnPresetBalanced.setBackgroundResource(activeBtn == btnPresetBalanced ? R.drawable.bg_preset_selected : R.drawable.bg_preset_idle);
+        btnPresetFine.setBackgroundResource(activeBtn == btnPresetFine ? R.drawable.bg_preset_selected : R.drawable.bg_preset_idle);
+        btnPresetFast.setBackgroundResource(activeBtn == btnPresetFast ? R.drawable.bg_preset_selected : R.drawable.bg_preset_idle);
     }
 
     private void pushParamsToEngine(String statusLabel) {
@@ -276,9 +286,14 @@ public class MainActivity extends AppCompatActivity {
 
     private void renderTelemetry(GestureBrakeEngine.GestureTelemetry telemetry, String statusLabel) {
         final boolean shizukuReady = shizukuService != null && shizukuService.isShizukuReady();
+        final String sourceTag = shizukuService != null ? shizukuService.getCaptureSource() : "INATIVO";
         runOnUiThread(() -> {
             if (scopeView != null) {
                 scopeView.syncTelemetry(telemetry);
+            }
+
+            if (tvCaptureSource != null) {
+                tvCaptureSource.setText("FONTE: " + sourceTag);
             }
 
             if (shizukuReady) {
@@ -304,7 +319,7 @@ public class MainActivity extends AppCompatActivity {
             String prefix = (statusLabel != null && !statusLabel.isEmpty()) ? "[" + statusLabel + "] " : "";
             tvTelemetryLine.setText(String.format(
                     Locale.US,
-                    "%sΔY: %dpx | Vel: %dpx/s | Freio Médio: %d%%",
+                    "%sΔY: %dpx | Vel: %dpx/s | Freio: %d%%",
                     prefix,
                     Math.round(telemetry.deltaYAbs),
                     Math.round(telemetry.peakVelocityPxPerSec),

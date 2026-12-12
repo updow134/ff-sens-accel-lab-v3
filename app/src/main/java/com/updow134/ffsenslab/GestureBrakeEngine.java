@@ -116,7 +116,7 @@ public class GestureBrakeEngine {
     public synchronized GestureTelemetry onTouchUp(float y, long timestampNs) {
         if (isTracking) {
             onTouchMove(y, timestampNs);
-            if (maxDeltaYAbs >= 25f && maxDeltaYAbs <= 320f) {
+            if (maxDeltaYAbs >= 20f && maxDeltaYAbs <= 360f) {
                 nativeRecordGesture(maxDeltaYAbs, peakVelocity, peakDamping, impulseSpeed);
                 completedCount += 1;
             }
