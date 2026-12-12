@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_hud_pill"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="10dp"
+    android:paddingVertical="6dp">
+
+    <ImageButton
+        android:id="@+id/btn_cycle_mode"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:background="@android:color/transparent"
+        android:contentDescription="Alternar modo"
+        android:src="@drawable/ic_hud_swap" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:layout_marginEnd="8dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_hud_mode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="EQUILIBRADO"
+            android:textColor="@color/text_primary"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_hud_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="LIVRE • 1.00x"
+            android:textColor="@color/accent_cyan"
+            android:textSize="10sp"
+            android:typeface="monospace" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_hud_brake_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@color/bg_surface"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="2dp"
+        android:text="LIVRE"
+        android:textColor="@color/accent_emerald"
+        android:textSize="9sp"
+        android:textStyle="bold" />
+</LinearLayout>

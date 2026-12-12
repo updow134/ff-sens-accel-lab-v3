@@ -1,0 +1,1 @@
+-keep class com.updow134.ffsenslab.** { *; }
